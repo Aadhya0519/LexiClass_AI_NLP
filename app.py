@@ -159,38 +159,49 @@ with st.sidebar:
 
     st.markdown("### Developed By")
     st.write("**Manisharaj K**")
+
 # ======================================================
-# Main Page
+# Main Page Header & Badge
+# ======================================================
+
+# ======================================================
+# Main Page Header & Badge
 # ======================================================
 
 st.markdown("""
-<div style="text-align:center; padding: 10px 0px 15px 0px;">
-    <h1 style="font-size: 38px; color: #1E3A8A; margin-bottom: 2px;">
+<style>
+    /* Make side headings, labels, subheaders, and body text solid black */
+    h2, h3, h4, h5, h6, label, p, .stMarkdown {
+        color: #000000 !important;
+    }
+</style>
+
+<div style="text-align:center; padding: 10px 0px 10px 0px;">
+    <!-- Main heading kept in dark blue (#1E3A8A) -->
+    <h1 style="font-size: 38px; color: #1E3A8A !important; margin-bottom: 2px; font-weight: 700;">
         ⚖️ LexiClass AI
     </h1>
-    <h3 style="font-size: 19px; color: #4B5563; margin-top: 0px; font-weight: 500;">
+    <h3 style="font-size: 19px; color: #111827 !important; margin-top: 0px; font-weight: 600;">
         Intelligent Legal Case Classification using Deep Learning
     </h3>
 </div>
 """, unsafe_allow_html=True)
+
+# Best Model Badge
+st.success("✅ **Best Model:** GRU")
 
 # ======================================================
 # Sample Cases
 # ======================================================
 
 samples = {
-
     "None": "",
-
     "Civil - Property Dispute":
     "The plaintiff filed a suit seeking partition of the ancestral property among all legal heirs.",
-
     "Civil - Contract Dispute":
     "The company filed a recovery suit against the supplier for breach of contract.",
-
     "Criminal - Murder":
     "The accused was arrested for committing murder with a deadly weapon.",
-
     "Criminal - Theft":
     "The police registered an FIR against the accused for theft and house trespassing."
 }
@@ -216,13 +227,9 @@ judgement = st.text_area(
 if st.button("🔍 Predict Case Category", use_container_width=True):
 
     if judgement.strip() == "":
-
         st.warning("Please enter a legal case description.")
-
     else:
-
         with st.spinner("Analyzing legal document..."):
-
             label, prob = predict_case_category(judgement)
 
         confidence = prob if label == "Criminal" else 1 - prob
@@ -232,11 +239,8 @@ if st.button("🔍 Predict Case Category", use_container_width=True):
         st.subheader("Prediction Result")
 
         if label == "Civil":
-
             st.success(f"⚖️ **Civil Case**")
-
         else:
-
             st.error(f"🚔 **Criminal Case**")
 
         st.metric(
@@ -246,7 +250,6 @@ if st.button("🔍 Predict Case Category", use_container_width=True):
         )
 
         st.write("### Confidence Score")
-
         st.progress(confidence)
 
         st.write("### Probability Distribution")
@@ -254,26 +257,22 @@ if st.button("🔍 Predict Case Category", use_container_width=True):
         col1, col2 = st.columns(2)
 
         with col1:
-
             st.metric(
                 "Civil",
                 f"{(1-prob):.2%}"
             )
 
         with col2:
-
             st.metric(
                 "Criminal",
                 f"{prob:.2%}"
             )
 
         with st.expander("Technical Details"):
-
             st.write(f"Raw Criminal Probability : **{prob:.4f}**")
-
             st.write("Decision Threshold : **0.50**")
-
             st.write(f"Maximum Sequence Length : **{MAX_LEN} tokens**")
+    
 # ======================================================
 # Footer
 # ======================================================
