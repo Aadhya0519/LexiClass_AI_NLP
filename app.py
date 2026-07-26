@@ -118,51 +118,72 @@ with st.sidebar:
 
     st.markdown("""
     <style>
-    /* Reduces padding at the very top of the sidebar */
+    /* Forces all sidebar headings, bullet points, and text to solid black */
+    [data-testid="stSidebar"] h1, 
+    [data-testid="stSidebar"] h2, 
+    [data-testid="stSidebar"] h3, 
+    [data-testid="stSidebar"] h4, 
+    [data-testid="stSidebar"] p, 
+    [data-testid="stSidebar"] li,
+    [data-testid="stSidebar"] span {
+        color: #000000 !important;
+    }
+    
+    /* Reduces default gaps between elements in the sidebar */
+    [data-testid="stSidebar"] [data-testid="stVerticalBlock"] > div {
+        gap: 0.5rem !important;
+    }
+
+    /* Reduces line dividers spacing */
+    [data-testid="stSidebar"] hr {
+        margin-top: 0.8rem !important;
+        margin-bottom: 0.8rem !important;
+    }
+
+    /* Tightens top sidebar padding */
     [data-testid="stSidebar"] > div:first-child {
         padding-top: 1rem;
     }
     </style>
 
-    <h2 style='margin-bottom: 5px; font-size: 26px;'>
+    <h2 style='margin-bottom: 2px; font-size: 24px; font-weight: 700;'>
         ⚖️ LexiClass AI
     </h2>
 
-    <h4 style='margin-top: 10px; margin-bottom: 6px; font-size: 16px; color: #1E3A8A;'>
+    <h4 style='margin-top: 8px; margin-bottom: 4px; font-size: 15px; font-weight: 700;'>
         About
     </h4>
 
-    <p style='font-size: 13.5px; line-height: 1.4; margin-bottom: 6px; color: #374151;'>
+    <p style='font-size: 13px; line-height: 1.3; margin-bottom: 4px;'>
         LexiClass AI is an NLP-based legal case classification system. 
         It predicts whether a legal case belongs to:
     </p>
 
-    <ul style='font-size: 13.5px; line-height: 1.4; margin-top: 0px; margin-bottom: 8px; padding-left: 20px; color: #374151;'>
+    <ul style='font-size: 13px; line-height: 1.3; margin-top: 0px; margin-bottom: 6px; padding-left: 18px;'>
         <li>⚖️ <b>Civil</b></li>
         <li>🚔 <b>Criminal</b></li>
     </ul>
 
-    <p style='font-size: 13.5px; line-height: 1.4; margin-top: 0px; margin-bottom: 10px; color: #374151;'>
+    <p style='font-size: 13px; line-height: 1.3; margin-top: 0px; margin-bottom: 4px;'>
         using a Deep Learning <b>GRU model</b>.
     </p>
     """, unsafe_allow_html=True)
 
     st.divider()
 
-    st.markdown("### Model")
+    # Model Section with reduced margin
+    st.markdown("<p style='font-size: 14px; font-weight: 700; margin-bottom: 2px;'>Model</p>", unsafe_allow_html=True)
     st.success("GRU Neural Network")
 
-    st.markdown("### Dataset")
+    # Dataset Section with reduced margin
+    st.markdown("<p style='font-size: 14px; font-weight: 700; margin-bottom: 2px;'>Dataset</p>", unsafe_allow_html=True)
     st.info("Indian Legal Documents Classification Dataset")
 
     st.divider()
 
-    st.markdown("### Developed By")
-    st.write("**Manisharaj K**")
-
-# ======================================================
-# Main Page Header & Badge
-# ======================================================
+    # Developed By Section
+    st.markdown("<p style='font-size: 14px; font-weight: 700; margin-bottom: 0px;'>Developed By</p>", unsafe_allow_html=True)
+    st.markdown("<p style='font-size: 13.5px; margin-top: 0px; font-weight: 600;'>Manisha K</p>", unsafe_allow_html=True)
 
 # ======================================================
 # Main Page Header & Badge
