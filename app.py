@@ -117,61 +117,62 @@ def predict_case_category(judgement_text):
 with st.sidebar:
 
     st.markdown("""
-    <h1 style='margin-bottom:0px;'>
-    ⚖️ LexiClass AI
-    </h1>
+    <style>
+    /* Reduces padding at the very top of the sidebar */
+    [data-testid="stSidebar"] > div:first-child {
+        padding-top: 1rem;
+    }
+    </style>
+
+    <h2 style='margin-bottom: 5px; font-size: 26px;'>
+        ⚖️ LexiClass AI
+    </h2>
+
+    <h4 style='margin-top: 10px; margin-bottom: 6px; font-size: 16px; color: #1E3A8A;'>
+        About
+    </h4>
+
+    <p style='font-size: 13.5px; line-height: 1.4; margin-bottom: 6px; color: #374151;'>
+        LexiClass AI is an NLP-based legal case classification system. 
+        It predicts whether a legal case belongs to:
+    </p>
+
+    <ul style='font-size: 13.5px; line-height: 1.4; margin-top: 0px; margin-bottom: 8px; padding-left: 20px; color: #374151;'>
+        <li>⚖️ <b>Civil</b></li>
+        <li>🚔 <b>Criminal</b></li>
+    </ul>
+
+    <p style='font-size: 13.5px; line-height: 1.4; margin-top: 0px; margin-bottom: 10px; color: #374151;'>
+        using a Deep Learning <b>GRU model</b>.
+    </p>
     """, unsafe_allow_html=True)
-
-    st.markdown("### About")
-
-    st.write("""
-LexiClass AI is an NLP-based legal case classification system.
-
-It predicts whether a legal case belongs to the:
-
-- ⚖️ Civil
-- 🚔 Criminal
-
-using a Deep Learning GRU model.
-""")
 
     st.divider()
 
     st.markdown("### Model")
-
     st.success("GRU Neural Network")
 
     st.markdown("### Dataset")
-
     st.info("Indian Legal Documents Classification Dataset")
 
     st.divider()
 
     st.markdown("### Developed By")
-
     st.write("**Manisharaj K**")
-
 # ======================================================
 # Main Page
 # ======================================================
 
-st.title("⚖️ LexiClass AI")
-
 st.markdown("""
-<div style='font-size:22px;'>
-
-### Intelligent Legal Case Classification using Deep Learning
-
-This application analyzes a legal case description and predicts whether it belongs to the **Civil ⚖️** or **Criminal 🚔** category.
-
-✅ **Best Model:** GRU
-
+<div style="text-align:center; padding: 10px 0px 15px 0px;">
+    <h1 style="font-size: 38px; color: #1E3A8A; margin-bottom: 2px;">
+        ⚖️ LexiClass AI
+    </h1>
+    <h3 style="font-size: 19px; color: #4B5563; margin-top: 0px; font-weight: 500;">
+        Intelligent Legal Case Classification using Deep Learning
+    </h3>
 </div>
 """, unsafe_allow_html=True)
-
-st.info(
-"💡 Tip: You can type your own legal case description or choose one of the sample cases below."
-)
 
 # ======================================================
 # Sample Cases
@@ -273,7 +274,6 @@ if st.button("🔍 Predict Case Category", use_container_width=True):
             st.write("Decision Threshold : **0.50**")
 
             st.write(f"Maximum Sequence Length : **{MAX_LEN} tokens**")
-
 # ======================================================
 # Footer
 # ======================================================
