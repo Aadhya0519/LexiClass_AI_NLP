@@ -216,7 +216,7 @@ default_text = samples[selected]
 judgement = st.text_area(
     "📝 Enter Legal Case Description",
     value=default_text,
-    height=300,
+    height=150,
     placeholder="Type or paste the legal case description here..."
 )
 
