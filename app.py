@@ -1,0 +1,285 @@
+import re
+import pickle
+import streamlit as st
+from tensorflow.keras.models import load_model
+from tensorflow.keras.preprocessing.sequence import pad_sequences
+
+# ---------------- Page Configuration ----------------
+st.set_page_config(
+    page_title="LexiClass AI",
+    page_icon="⚖️",
+    layout="wide"
+)
+
+# ---------- Custom CSS ----------
+st.markdown("""
+<style>
+
+/* Main page padding */
+.block-container{
+    padding-top: 1.5rem;
+    padding-bottom: 2rem;
+    padding-left: 3rem;
+    padding-right: 3rem;
+}
+
+/* Main title */
+h1{
+    font-size:42px !important;
+    font-weight:bold;
+}
+
+/* Sub headings */
+h2,h3{
+    font-size:28px !important;
+}
+
+/* Normal text */
+p, li{
+    font-size:19px !important;
+}
+
+/* Text area */
+textarea{
+    font-size:18px !important;
+}
+
+/* Buttons */
+.stButton>button{
+    font-size:20px;
+    font-weight:bold;
+    border-radius:12px;
+    height:55px;
+}
+
+/* Metrics */
+[data-testid="stMetricValue"]{
+    font-size:32px;
+}
+
+/* Sidebar width */
+section[data-testid="stSidebar"]{
+    width:320px !important;
+}
+
+/* Sidebar Font Size */
+section[data-testid="stSidebar"] *{
+    font-size:18px !important;
+}
+
+
+</style>
+""", unsafe_allow_html=True)
+
+MAX_LEN = 300
+
+# ---------------- Load Model ----------------
+@st.cache_resource
+def load_artifacts():
+    model = load_model("gru_case_category_model.h5")
+    with open("tokenizer.pkl", "rb") as f:
+        tokenizer = pickle.load(f)
+    return model, tokenizer
+
+model, tokenizer = load_artifacts()
+
+# ---------------- Text Cleaning ----------------
+def clean_text(text):
+    text = str(text).lower()
+    text = re.sub(r"<.*?>", " ", text)
+    text = re.sub(r"[^a-z\s]", " ", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    return text
+
+# ---------------- Prediction ----------------
+def predict_case_category(judgement_text):
+    cleaned = clean_text(judgement_text)
+
+    seq = tokenizer.texts_to_sequences([cleaned])
+
+    padded = pad_sequences(
+        seq,
+        maxlen=MAX_LEN,
+        padding="post",
+        truncating="post"
+    )
+
+    prob = model.predict(padded, verbose=0)[0][0]
+
+    label = "Criminal" if prob > 0.5 else "Civil"
+
+    return label, float(prob)
+
+# ======================================================
+# Sidebar
+# ======================================================
+
+with st.sidebar:
+
+    st.markdown("""
+    <h1 style='margin-bottom:0px;'>
+    ⚖️ LexiClass AI
+    </h1>
+    """, unsafe_allow_html=True)
+
+    st.markdown("### About")
+
+    st.write("""
+LexiClass AI is an NLP-based legal case classification system.
+
+It predicts whether a legal case belongs to the:
+
+- ⚖️ Civil
+- 🚔 Criminal
+
+using a Deep Learning GRU model.
+""")
+
+    st.divider()
+
+    st.markdown("### Model")
+
+    st.success("GRU Neural Network")
+
+    st.markdown("### Dataset")
+
+    st.info("Indian Legal Documents Classification Dataset")
+
+    st.divider()
+
+    st.markdown("### Developed By")
+
+    st.write("**Manisharaj K**")
+
+# ======================================================
+# Main Page
+# ======================================================
+
+st.title("⚖️ LexiClass AI")
+
+st.markdown("""
+<div style='font-size:22px;'>
+
+### Intelligent Legal Case Classification using Deep Learning
+
+This application analyzes a legal case description and predicts whether it belongs to the **Civil ⚖️** or **Criminal 🚔** category.
+
+✅ **Best Model:** GRU
+
+</div>
+""", unsafe_allow_html=True)
+
+st.info(
+"💡 Tip: You can type your own legal case description or choose one of the sample cases below."
+)
+
+# ======================================================
+# Sample Cases
+# ======================================================
+
+samples = {
+
+    "None": "",
+
+    "Civil - Property Dispute":
+    "The plaintiff filed a suit seeking partition of the ancestral property among all legal heirs.",
+
+    "Civil - Contract Dispute":
+    "The company filed a recovery suit against the supplier for breach of contract.",
+
+    "Criminal - Murder":
+    "The accused was arrested for committing murder with a deadly weapon.",
+
+    "Criminal - Theft":
+    "The police registered an FIR against the accused for theft and house trespassing."
+}
+
+selected = st.selectbox(
+    "Choose a sample case (Optional)",
+    list(samples.keys())
+)
+
+default_text = samples[selected]
+
+judgement = st.text_area(
+    "📝 Enter Legal Case Description",
+    value=default_text,
+    height=300,
+    placeholder="Type or paste the legal case description here..."
+)
+
+# ======================================================
+# Prediction Button
+# ======================================================
+
+if st.button("🔍 Predict Case Category", use_container_width=True):
+
+    if judgement.strip() == "":
+
+        st.warning("Please enter a legal case description.")
+
+    else:
+
+        with st.spinner("Analyzing legal document..."):
+
+            label, prob = predict_case_category(judgement)
+
+        confidence = prob if label == "Criminal" else 1 - prob
+
+        st.divider()
+
+        st.subheader("Prediction Result")
+
+        if label == "Civil":
+
+            st.success(f"⚖️ **Civil Case**")
+
+        else:
+
+            st.error(f"🚔 **Criminal Case**")
+
+        st.metric(
+            label="Prediction Confidence",
+            value=f"{confidence:.2%}",
+            border=True
+        )
+
+        st.write("### Confidence Score")
+
+        st.progress(confidence)
+
+        st.write("### Probability Distribution")
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+
+            st.metric(
+                "Civil",
+                f"{(1-prob):.2%}"
+            )
+
+        with col2:
+
+            st.metric(
+                "Criminal",
+                f"{prob:.2%}"
+            )
+
+        with st.expander("Technical Details"):
+
+            st.write(f"Raw Criminal Probability : **{prob:.4f}**")
+
+            st.write("Decision Threshold : **0.50**")
+
+            st.write(f"Maximum Sequence Length : **{MAX_LEN} tokens**")
+
+# ======================================================
+# Footer
+# ======================================================
+
+st.divider()
+
+st.caption(
+    "⚖️ LexiClass AI | Built using TensorFlow • Keras • Streamlit • NLP"
+)
